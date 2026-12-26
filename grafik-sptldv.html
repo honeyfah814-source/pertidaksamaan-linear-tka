@@ -1,0 +1,1416 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grafik Sistem Pertidaksamaan Linear (DHP &amp; Optimum)</title>
+<style>
+  /* Color Hunt Palette: #F9F7F7, #DBE2EF, #3F72AF, #112D4E */
+  :root {
+    --bg-main: #F9F7F7;
+    --bg-card: #FFFFFF;
+    --bg-soft: #DBE2EF;
+    --primary: #3F72AF;
+    --primary-hover: #2C568A;
+    --navy: #112D4E;
+    --text-muted: #526580;
+    --border-color: #CBD5E1;
+    --accent-max: #059669;
+    --accent-min: #E11D48;
+    --radius: 12px;
+    --shadow: 0 4px 20px rgba(17, 45, 78, 0.08);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: var(--bg-main);
+    color: var(--navy);
+    line-height: 1.5;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  header {
+    background-color: var(--navy);
+    color: var(--bg-main);
+    padding: 16px 28px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 2px 10px rgba(17, 45, 78, 0.15);
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .brand-icon {
+    width: 36px;
+    height: 36px;
+    background: var(--primary);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 18px;
+    color: #fff;
+  }
+
+  .brand h1 {
+    font-size: 1.2rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .brand p {
+    font-size: 0.8rem;
+    color: var(--bg-soft);
+  }
+
+  .palette-badge {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255, 255, 255, 0.1);
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    color: var(--bg-soft);
+  }
+
+  .swatch {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.4);
+  }
+
+  .container {
+    max-width: 1380px;
+    width: 100%;
+    margin: 24px auto;
+    padding: 0 20px;
+    display: grid;
+    grid-template-columns: 400px 1fr;
+    gap: 24px;
+    flex: 1;
+  }
+
+  @media (max-width: 960px) {
+    .container {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .panel {
+    background: var(--bg-card);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--bg-soft);
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  .section-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--navy);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 2px solid var(--bg-soft);
+    padding-bottom: 8px;
+  }
+
+  .symbol-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    background: var(--bg-main);
+    padding: 8px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--bg-soft);
+  }
+
+  .symbol-bar span {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+    margin-right: 4px;
+  }
+
+  .sym-btn {
+    background: var(--bg-soft);
+    color: var(--navy);
+    border: none;
+    border-radius: 6px;
+    padding: 4px 10px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .sym-btn:hover {
+    background: var(--primary);
+    color: #fff;
+  }
+
+  .constraints-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .constraint-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .color-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .constraint-input {
+    flex: 1;
+    padding: 9px 12px;
+    border: 1.5px solid var(--bg-soft);
+    border-radius: 8px;
+    font-size: 0.95rem;
+    font-family: "Consolas", "Monaco", monospace;
+    color: var(--navy);
+    background: var(--bg-main);
+    transition: border-color 0.2s, background 0.2s;
+  }
+
+  .constraint-input:focus {
+    outline: none;
+    border-color: var(--primary);
+    background: #fff;
+  }
+
+  .constraint-input.invalid {
+    border-color: var(--accent-min);
+    background: #FFF1F2;
+  }
+
+  .btn-remove {
+    background: transparent;
+    border: 1px solid var(--bg-soft);
+    color: var(--text-muted);
+    width: 32px;
+    height: 36px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 1.1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+  }
+
+  .btn-remove:hover {
+    background: #FFE4E6;
+    color: var(--accent-min);
+    border-color: #FECDD3;
+  }
+
+  .btn-group {
+    display: flex;
+    gap: 8px;
+  }
+
+  .btn {
+    padding: 9px 14px;
+    border-radius: 8px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+    transition: all 0.15s;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+  }
+
+  .btn-primary {
+    background: var(--primary);
+    color: #fff;
+    flex: 1;
+  }
+
+  .btn-primary:hover {
+    background: var(--primary-hover);
+  }
+
+  .btn-secondary {
+    background: var(--bg-soft);
+    color: var(--navy);
+  }
+
+  .btn-secondary:hover {
+    background: #C7D3E8;
+  }
+
+  .obj-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--bg-main);
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1.5px solid var(--bg-soft);
+  }
+
+  .obj-box label {
+    font-weight: 700;
+    font-size: 0.92rem;
+    white-space: nowrap;
+  }
+
+  .obj-box input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    font-family: "Consolas", "Monaco", monospace;
+    font-size: 0.95rem;
+    color: var(--navy);
+    font-weight: 600;
+  }
+
+  .obj-box input:focus {
+    outline: none;
+  }
+
+  .opt-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .opt-card {
+    padding: 12px;
+    border-radius: 10px;
+    border: 1.5px solid var(--bg-soft);
+    background: var(--bg-main);
+  }
+
+  .opt-card.max {
+    border-left: 4px solid var(--accent-max);
+  }
+
+  .opt-card.min {
+    border-left: 4px solid var(--accent-min);
+  }
+
+  .opt-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+  }
+
+  .opt-val {
+    font-size: 1.15rem;
+    font-weight: 800;
+    margin: 2px 0;
+  }
+
+  .opt-card.max .opt-val { color: var(--accent-max); }
+  .opt-card.min .opt-val { color: var(--accent-min); }
+
+  .opt-coord {
+    font-size: 0.82rem;
+    font-family: "Consolas", monospace;
+    color: var(--navy);
+  }
+
+  .vertices-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+  }
+
+  .vertices-table th {
+    background: var(--bg-soft);
+    color: var(--navy);
+    text-align: left;
+    padding: 7px 10px;
+    font-weight: 700;
+  }
+
+  .vertices-table th:first-child { border-radius: 6px 0 0 6px; }
+  .vertices-table th:last-child { border-radius: 0 6px 6px 0; }
+
+  .vertices-table td {
+    padding: 7px 10px;
+    border-bottom: 1px solid var(--bg-soft);
+    font-family: "Consolas", monospace;
+  }
+
+  .badge-tag {
+    display: inline-block;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    font-family: sans-serif;
+  }
+
+  .badge-max { background: #D1FAE5; color: #065F46; }
+  .badge-min { background: #FFE4E6; color: #9F1239; }
+
+  /* Graph Area */
+  .graph-panel {
+    background: var(--bg-card);
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: var(--shadow);
+    border: 1px solid var(--bg-soft);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .graph-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .graph-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--navy);
+  }
+
+  .zoom-controls {
+    display: flex;
+    gap: 6px;
+  }
+
+  .canvas-wrapper {
+    position: relative;
+    width: 100%;
+    height: 560px;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1.5px solid var(--bg-soft);
+    background: #FFFFFF;
+    cursor: crosshair;
+  }
+
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Floating Tooltip matching reference image */
+  .hover-tooltip {
+    position: absolute;
+    pointer-events: none;
+    background: rgba(241, 245, 249, 0.96);
+    border: 1px solid #CBD5E1;
+    border-radius: 6px;
+    padding: 10px 14px;
+    box-shadow: 0 6px 18px rgba(17, 45, 78, 0.14);
+    font-size: 0.85rem;
+    color: #1E293B;
+    min-width: 210px;
+    display: none;
+    z-index: 10;
+    backdrop-filter: blur(4px);
+  }
+
+  .tooltip-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 18px;
+    padding: 2px 0;
+  }
+
+  .tooltip-label {
+    font-weight: 500;
+    color: #334155;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .tooltip-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  .tooltip-val {
+    font-family: "Consolas", "Monaco", monospace;
+    font-weight: 600;
+    color: #0F172A;
+  }
+
+  .tooltip-status {
+    margin-top: 6px;
+    padding-top: 5px;
+    border-top: 1px dashed #CBD5E1;
+    font-size: 0.76rem;
+    font-weight: 600;
+    text-align: center;
+  }
+
+  .status-in { color: var(--primary); }
+  .status-out { color: var(--text-muted); }
+
+  .hint-bar {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  .error-banner {
+    background: #FFE4E6;
+    color: #9F1239;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    display: none;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-icon">DHP</div>
+    <div>
+      <h1>Generator Grafik Pertidaksamaan Linear</h1>
+      <p>Visualisasi Daerah Himpunan Penyelesaian, Titik Pojok &amp; Nilai Optimum</p>
+    </div>
+  </div>
+  <div class="palette-badge" title="Color Hunt Palette: #F9F7F7, #DBE2EF, #3F72AF, #112D4E">
+    <span>Color Hunt Palette:</span>
+    <span class="swatch" style="background:#F9F7F7"></span>
+    <span class="swatch" style="background:#DBE2EF"></span>
+    <span class="swatch" style="background:#3F72AF"></span>
+    <span class="swatch" style="background:#112D4E"></span>
+  </div>
+</header>
+
+<div class="container">
+  <!-- Left Control Panel -->
+  <aside class="panel">
+    <div class="section-title">
+      <span>1. Sistem Pertidaksamaan</span>
+      <button class="btn btn-secondary" style="padding:4px 9px; font-size:0.76rem;" onclick="loadDefaultExample()">Reset Contoh</button>
+    </div>
+
+    <div class="symbol-bar">
+      <span>Sisipkan simbol:</span>
+      <button type="button" class="sym-btn" onclick="insertSymbol('≤')">&le;</button>
+      <button type="button" class="sym-btn" onclick="insertSymbol('≥')">&ge;</button>
+      <button type="button" class="sym-btn" onclick="insertSymbol('<')">&lt;</button>
+      <button type="button" class="sym-btn" onclick="insertSymbol('>')">&gt;</button>
+    </div>
+
+    <div id="constraintsList" class="constraints-list"></div>
+
+    <div id="errorBanner" class="error-banner"></div>
+
+    <div class="btn-group">
+      <button type="button" class="btn btn-secondary" onclick="addConstraintRow('')">+ Tambah Syarat</button>
+      <button type="button" class="btn btn-primary" onclick="updateAll()">Gambar Grafik</button>
+    </div>
+
+    <div class="section-title" style="margin-top:4px;">
+      <span>2. Fungsi Objektif (Optimum)</span>
+    </div>
+
+    <div class="obj-box">
+      <label for="objectiveInput">f(x, y) =</label>
+      <input type="text" id="objectiveInput" value="5x + 4y" placeholder="Contoh: 5x + 4y" oninput="updateAll()">
+    </div>
+
+    <div class="opt-cards">
+      <div class="opt-card max">
+        <div class="opt-label">Titik Maksimum</div>
+        <div class="opt-val" id="maxVal">-</div>
+        <div class="opt-coord" id="maxCoord">Titik: -</div>
+      </div>
+      <div class="opt-card min">
+        <div class="opt-label">Titik Minimum</div>
+        <div class="opt-val" id="minVal">-</div>
+        <div class="opt-coord" id="minCoord">Titik: -</div>
+      </div>
+    </div>
+
+    <div class="section-title" style="margin-top:4px;">
+      <span>3. Uji Titik Pojok DHP</span>
+    </div>
+
+    <div style="overflow-x:auto;">
+      <table class="vertices-table">
+        <thead>
+          <tr>
+            <th>Titik (x, y)</th>
+            <th>Nilai f(x, y)</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="verticesTableBody">
+          <tr><td colspan="3" style="text-align:center; color:#64748B;">Belum ada data</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </aside>
+
+  <!-- Right Graph Canvas Panel -->
+  <main class="graph-panel">
+    <div class="graph-toolbar">
+      <div class="graph-title">Daerah Himpunan Penyelesaian (DHP)</div>
+      <div class="zoom-controls">
+        <button class="btn btn-secondary" onclick="zoomGraph(1.25)" title="Perbesar">+</button>
+        <button class="btn btn-secondary" onclick="zoomGraph(0.8)" title="Perkecil">&minus;</button>
+        <button class="btn btn-secondary" onclick="autoFitView()">Auto Pas</button>
+      </div>
+    </div>
+
+    <div class="canvas-wrapper" id="canvasWrapper">
+      <canvas id="graphCanvas"></canvas>
+      <div class="hover-tooltip" id="hoverTooltip"></div>
+    </div>
+
+    <div class="hint-bar">
+      <span>💡 Arahkan kursor ke grafik untuk melihat koordinat &amp; nilai perpotongan garis.</span>
+      <span>🖱️ Geser (drag) untuk menggeser grafik &bull; Scroll untuk zoom</span>
+    </div>
+  </main>
+</div>
+
+<script>
+  // Distinct, vivid line colors harmonious with Color Hunt palette
+  const LINE_COLORS = [
+    "#D97706", // Amber Orange
+    "#7C3AED", // Royal Purple
+    "#059669", // Emerald Green
+    "#E11D48", // Crimson Rose
+    "#0284C7", // Sky Blue
+    "#DB2777", // Magenta Pink
+    "#4F46E5", // Indigo
+    "#65A30D"  // Olive Lime
+  ];
+
+  let activeInput = null;
+  let parsedConstraints = [];
+  let feasiblePolygon = [];
+  let maxVertex = null;
+  let minVertex = null;
+
+  // Viewport transform state (world coordinates)
+  let view = {
+    xMin: -1,
+    xMax: 10,
+    yMin: -2,
+    yMax: 8
+  };
+
+  let isDragging = false;
+  let dragStart = { x: 0, y: 0 };
+  let viewStart = { xMin: 0, xMax: 0, yMin: 0, yMax: 0 };
+  let hoverMouse = null;
+
+  const canvas = document.getElementById("graphCanvas");
+  const ctx = canvas.getContext("2d");
+  const wrapper = document.getElementById("canvasWrapper");
+  const tooltip = document.getElementById("hoverTooltip");
+
+  // Initialize default example matching user's reference image
+  function loadDefaultExample() {
+    const list = document.getElementById("constraintsList");
+    list.innerHTML = "";
+    const defaults = [
+      "x + 2y ≤ 8",
+      "3x + 2y ≥ 12",
+      "x ≥ 0",
+      "y ≥ 0"
+    ];
+    defaults.forEach(eq => addConstraintRow(eq));
+    document.getElementById("objectiveInput").value = "4x + 5y";
+    updateAll(true);
+  }
+
+  function addConstraintRow(value = "") {
+    const list = document.getElementById("constraintsList");
+    const index = list.children.length;
+    const color = LINE_COLORS[index % LINE_COLORS.length];
+
+    const row = document.createElement("div");
+    row.className = "constraint-row";
+
+    const dot = document.createElement("span");
+    dot.className = "color-dot";
+    dot.style.backgroundColor = color;
+
+    const input = document.createElement("input");
+    input.type = "text";
+    input.className = "constraint-input";
+    input.value = value;
+    input.placeholder = "Contoh: 2x + 3y ≤ 12";
+    input.addEventListener("focus", () => { activeInput = input; });
+    input.addEventListener("input", () => updateAll(false));
+
+    const delBtn = document.createElement("button");
+    delBtn.type = "button";
+    delBtn.className = "btn-remove";
+    delBtn.innerHTML = "&times;";
+    delBtn.title = "Hapus syarat";
+    delBtn.onclick = () => {
+      row.remove();
+      refreshRowColors();
+      updateAll(false);
+    };
+
+    row.appendChild(dot);
+    row.appendChild(input);
+    row.appendChild(delBtn);
+    list.appendChild(row);
+    activeInput = input;
+  }
+
+  function refreshRowColors() {
+    const rows = document.querySelectorAll("#constraintsList .constraint-row");
+    rows.forEach((row, idx) => {
+      const dot = row.querySelector(".color-dot");
+      if (dot) dot.style.backgroundColor = LINE_COLORS[idx % LINE_COLORS.length];
+    });
+  }
+
+  function insertSymbol(sym) {
+    if (!activeInput) {
+      const inputs = document.querySelectorAll(".constraint-input");
+      if (inputs.length > 0) activeInput = inputs[0];
+      else return;
+    }
+    const start = activeInput.selectionStart || activeInput.value.length;
+    const end = activeInput.selectionEnd || activeInput.value.length;
+    const val = activeInput.value;
+    activeInput.value = val.slice(0, start) + sym + val.slice(end);
+    activeInput.focus();
+    activeInput.setSelectionRange(start + sym.length, start + sym.length);
+    updateAll(false);
+  }
+
+  // Parse a linear expression like "3x - 2y + 5" into { a, b, c } representing a*x + b*y + c
+  function parseLinearExpr(exprStr) {
+    let s = exprStr.replace(/\s+/g, "").replace(/−/g, "-");
+    if (!s) return null;
+    if (s[0] !== "+" && s[0] !== "-") s = "+" + s;
+
+    const termRegex = /([+-](?:\d+(?:\.\d+)?|\.\d+)?(?:[xy])?)/g;
+    let match;
+    let a = 0, b = 0, c = 0;
+    let matchedLen = 0;
+
+    while ((match = termRegex.exec(s)) !== null) {
+      const term = match[1];
+      if (!term || term === "+" || term === "-") continue;
+      matchedLen += term.length;
+
+      if (term.endsWith("x")) {
+        const coeff = term.slice(0, -1);
+        a += (coeff === "+" ? 1 : (coeff === "-" ? -1 : parseFloat(coeff)));
+      } else if (term.endsWith("y")) {
+        const coeff = term.slice(0, -1);
+        b += (coeff === "+" ? 1 : (coeff === "-" ? -1 : parseFloat(coeff)));
+      } else {
+        const num = parseFloat(term);
+        if (isNaN(num)) return null;
+        c += num;
+      }
+    }
+
+    if (matchedLen !== s.length) return null;
+    return { a, b, c };
+  }
+
+  // Parse inequality string into canonical form: A*x + B*y <= C (or strict <)
+  function parseInequality(rawStr, color) {
+    const clean = rawStr.trim();
+    if (!clean) return null;
+
+    // Normalize symbols
+    const normalized = clean
+      .replace(/<=/g, "≤")
+      .replace(/>=/g, "≥")
+      .replace(/==/g, "=");
+
+    const opMatch = normalized.match(/(≤|≥|<|>|=)/);
+    if (!opMatch) return { error: true };
+
+    const op = opMatch[1];
+    const parts = normalized.split(op);
+    if (parts.length !== 2) return { error: true };
+
+    const lhs = parseLinearExpr(parts[0]);
+    const rhs = parseLinearExpr(parts[1]);
+    if (!lhs || !rhs) return { error: true };
+
+    // Move all x, y to LHS and constants to RHS: (lhs.a - rhs.a)x + (lhs.b - rhs.b)y [op] (rhs.c - lhs.c)
+    let A = lhs.a - rhs.a;
+    let B = lhs.b - rhs.b;
+    let C = rhs.c - lhs.c;
+
+    if (Math.abs(A) < 1e-12 && Math.abs(B) < 1e-12) return { error: true };
+
+    let strict = (op === "<" || op === ">");
+    let isEquality = (op === "=");
+
+    // Canonicalize to A*x + B*y <= C for half-plane clipping
+    let clipA = A, clipB = B, clipC = C;
+    if (op === "≥" || op === ">") {
+      clipA = -A;
+      clipB = -B;
+      clipC = -C;
+    }
+
+    // Build readable equation label (A*x + B*y = C)
+    const eqLabel = `${parts[0].trim()} = ${parts[1].trim()}`;
+
+    return {
+      raw: clean,
+      eqLabel,
+      op,
+      strict,
+      isEquality,
+      A, B, C,           // Original line equation: A*x + B*y = C
+      clipA, clipB, clipC, // Half-plane: clipA*x + clipB*y <= clipC
+      color
+    };
+  }
+
+  // Sutherland-Hodgman polygon clipping against half-plane: a*x + b*y <= c
+  function clipPolygon(poly, a, b, c) {
+    if (!poly || poly.length === 0) return [];
+    const output = [];
+    const EPS = 1e-9;
+
+    for (let i = 0; i < poly.length; i++) {
+      const curr = poly[i];
+      const prev = poly[(i + poly.length - 1) % poly.length];
+
+      const currVal = a * curr.x + b * curr.y - c;
+      const prevVal = a * prev.x + b * prev.y - c;
+
+      const currIn = currVal <= EPS;
+      const prevIn = prevVal <= EPS;
+
+      if (currIn !== prevIn) {
+        const t = prevVal / (prevVal - currVal);
+        output.push({
+          x: prev.x + t * (curr.x - prev.x),
+          y: prev.y + t * (curr.y - prev.y)
+        });
+      }
+      if (currIn) {
+        output.push(curr);
+      }
+    }
+
+    // Remove near-duplicate consecutive vertices
+    const cleaned = [];
+    for (let pt of output) {
+      if (cleaned.length === 0) {
+        cleaned.push(pt);
+      } else {
+        const last = cleaned[cleaned.length - 1];
+        if (Math.hypot(pt.x - last.x, pt.y - last.y) > 1e-7) {
+          cleaned.push(pt);
+        }
+      }
+    }
+    if (cleaned.length > 1) {
+      const first = cleaned[0];
+      const last = cleaned[cleaned.length - 1];
+      if (Math.hypot(first.x - last.x, first.y - last.y) <= 1e-7) {
+        cleaned.pop();
+      }
+    }
+    return cleaned;
+  }
+
+  function computeFeasibleRegion(constraints) {
+    const BOUND = 10000;
+    let poly = [
+      { x: -BOUND, y: -BOUND },
+      { x: BOUND, y: -BOUND },
+      { x: BOUND, y: BOUND },
+      { x: -BOUND, y: BOUND }
+    ];
+
+    for (const c of constraints) {
+      if (c.isEquality) {
+        poly = clipPolygon(poly, c.A, c.B, c.C);
+        poly = clipPolygon(poly, -c.A, -c.B, -c.C);
+      } else {
+        poly = clipPolygon(poly, c.clipA, c.clipB, c.clipC);
+      }
+      if (poly.length === 0) break;
+    }
+    return poly;
+  }
+
+  function formatNum(n) {
+    if (Math.abs(n) < 1e-9) return "0";
+    if (Math.abs(Math.round(n) - n) < 1e-7) return String(Math.round(n));
+    return Number(n.toFixed(2)).toString();
+  }
+
+  function formatTooltipNum(n) {
+    if (Math.abs(n) < 1e-9) return "0";
+    if (Math.abs(Math.round(n) - n) < 1e-7) return String(Math.round(n));
+    return n.toFixed(5).replace(/\.?0+$/, "");
+  }
+
+  function updateAll(shouldAutoFit = false) {
+    const rows = document.querySelectorAll("#constraintsList .constraint-row");
+    const errorBanner = document.getElementById("errorBanner");
+    parsedConstraints = [];
+    let hasSyntaxError = false;
+
+    rows.forEach((row, idx) => {
+      const input = row.querySelector(".constraint-input");
+      const val = input.value.trim();
+      const color = LINE_COLORS[idx % LINE_COLORS.length];
+
+      if (!val) {
+        input.classList.remove("invalid");
+        return;
+      }
+
+      const parsed = parseInequality(val, color);
+      if (!parsed || parsed.error) {
+        input.classList.add("invalid");
+        hasSyntaxError = true;
+      } else {
+        input.classList.remove("invalid");
+        parsedConstraints.push(parsed);
+      }
+    });
+
+    if (hasSyntaxError) {
+      errorBanner.style.display = "block";
+      errorBanner.textContent = "Format pertidaksamaan belum valid. Gunakan format seperti: x + 2y ≤ 8";
+    } else {
+      errorBanner.style.display = "none";
+    }
+
+    feasiblePolygon = computeFeasibleRegion(parsedConstraints);
+    evaluateObjective();
+
+    if (shouldAutoFit) {
+      autoFitView();
+    } else {
+      drawGraph();
+    }
+  }
+
+  function evaluateObjective() {
+    const objStr = document.getElementById("objectiveInput").value.trim();
+    const objExpr = parseLinearExpr(objStr);
+    const tbody = document.getElementById("verticesTableBody");
+    const maxValEl = document.getElementById("maxVal");
+    const maxCoordEl = document.getElementById("maxCoord");
+    const minValEl = document.getElementById("minVal");
+    const minCoordEl = document.getElementById("minCoord");
+
+    maxVertex = null;
+    minVertex = null;
+
+    if (feasiblePolygon.length === 0) {
+      maxValEl.textContent = "Tidak Ada";
+      maxCoordEl.textContent = "DHP Kosong";
+      minValEl.textContent = "Tidak Ada";
+      minCoordEl.textContent = "DHP Kosong";
+      tbody.innerHTML = `<tr><td colspan="3" style="text-align:center; color:#E11D48;">Tidak ada daerah penyelesaian yang memenuhi semua syarat.</td></tr>`;
+      return;
+    }
+
+    // Filter out artificial far boundary points (|x| >= 9000 or |y| >= 9000) for corner display
+    const finiteVertices = feasiblePolygon.filter(pt => Math.abs(pt.x) < 9000 && Math.abs(pt.y) < 9000);
+    const isUnbounded = finiteVertices.length < feasiblePolygon.length;
+
+    if (!objExpr || finiteVertices.length === 0) {
+      maxValEl.textContent = "-";
+      maxCoordEl.textContent = "Isi f(x,y) valid";
+      minValEl.textContent = "-";
+      minCoordEl.textContent = "Isi f(x,y) valid";
+      tbody.innerHTML = finiteVertices.map(pt =>
+        `<tr><td>(${formatNum(pt.x)}, ${formatNum(pt.y)})</td><td>-</td><td>Titik Pojok</td></tr>`
+      ).join("");
+      return;
+    }
+
+    let bestMax = -Infinity;
+    let bestMin = Infinity;
+
+    const evaluated = finiteVertices.map(pt => {
+      const val = objExpr.a * pt.x + objExpr.b * pt.y + objExpr.c;
+      if (val > bestMax) {
+        bestMax = val;
+        maxVertex = { ...pt, val };
+      }
+      if (val < bestMin) {
+        bestMin = val;
+        minVertex = { ...pt, val };
+      }
+      return { ...pt, val };
+    });
+
+    maxValEl.textContent = isUnbounded ? `${formatNum(bestMax)}*` : formatNum(bestMax);
+    maxCoordEl.textContent = `Titik: (${formatNum(maxVertex.x)}, ${formatNum(maxVertex.y)})`;
+
+    minValEl.textContent = isUnbounded ? `${formatNum(bestMin)}*` : formatNum(bestMin);
+    minCoordEl.textContent = `Titik: (${formatNum(minVertex.x)}, ${formatNum(minVertex.y)})`;
+
+    tbody.innerHTML = evaluated.map(item => {
+      const isMax = Math.abs(item.val - bestMax) < 1e-7;
+      const isMin = Math.abs(item.val - bestMin) < 1e-7;
+      let badges = "";
+      if (isMax) badges += `<span class="badge-tag badge-max">MAKS</span> `;
+      if (isMin) badges += `<span class="badge-tag badge-min">MIN</span>`;
+      if (!badges) badges = `<span style="color:#64748B;">-</span>`;
+
+      return `
+        <tr>
+          <td>(${formatNum(item.x)}, ${formatNum(item.y)})</td>
+          <td><strong>${formatNum(item.val)}</strong></td>
+          <td>${badges}</td>
+        </tr>
+      `;
+    }).join("");
+  }
+
+  function autoFitView() {
+    let pts = [];
+
+    // Collect finite vertices of DHP
+    feasiblePolygon.forEach(p => {
+      if (Math.abs(p.x) < 9000 && Math.abs(p.y) < 9000) pts.push(p);
+    });
+
+    // Also collect axis intercepts of each constraint line
+    parsedConstraints.forEach(c => {
+      if (Math.abs(c.A) > 1e-9) {
+        const xInt = c.C / c.A;
+        if (Math.abs(xInt) < 500) pts.push({ x: xInt, y: 0 });
+      }
+      if (Math.abs(c.B) > 1e-9) {
+        const yInt = c.C / c.B;
+        if (Math.abs(yInt) < 500) pts.push({ x: 0, y: yInt });
+      }
+    });
+
+    if (pts.length === 0) {
+      view = { xMin: -2, xMax: 10, yMin: -2, yMax: 10 };
+    } else {
+      let minX = Math.min(0, ...pts.map(p => p.x));
+      let maxX = Math.max(2, ...pts.map(p => p.x));
+      let minY = Math.min(0, ...pts.map(p => p.y));
+      let maxY = Math.max(2, ...pts.map(p => p.y));
+
+      const padX = Math.max(1, (maxX - minX) * 0.22);
+      const padY = Math.max(1, (maxY - minY) * 0.22);
+
+      view = {
+        xMin: minX - padX * 0.6,
+        xMax: maxX + padX,
+        yMin: minY - padY * 0.7,
+        yMax: maxY + padY
+      };
+    }
+    drawGraph();
+  }
+
+  function zoomGraph(factor) {
+    const cx = (view.xMin + view.xMax) / 2;
+    const cy = (view.yMin + view.yMax) / 2;
+    const halfW = (view.xMax - view.xMin) / (2 * factor);
+    const halfH = (view.yMax - view.yMin) / (2 * factor);
+    view = {
+      xMin: cx - halfW,
+      xMax: cx + halfW,
+      yMin: cy - halfH,
+      yMax: cy + halfH
+    };
+    drawGraph();
+  }
+
+  // Coordinate conversions
+  function worldToScreen(wx, wy, width, height) {
+    const sx = ((wx - view.xMin) / (view.xMax - view.xMin)) * width;
+    const sy = height - ((wy - view.yMin) / (view.yMax - view.yMin)) * height;
+    return { x: sx, y: sy };
+  }
+
+  function screenToWorld(sx, sy, width, height) {
+    const wx = view.xMin + (sx / width) * (view.xMax - view.xMin);
+    const wy = view.yMin + ((height - sy) / height) * (view.yMax - view.yMin);
+    return { x: wx, y: wy };
+  }
+
+  function getNiceStep(range) {
+    const rough = range / 10;
+    const pow10 = Math.pow(10, Math.floor(Math.log10(rough)));
+    const norm = rough / pow10;
+    if (norm < 1.5) return 1 * pow10;
+    if (norm < 3.5) return 2 * pow10;
+    if (norm < 7.5) return 5 * pow10;
+    return 10 * pow10;
+  }
+
+  function drawGraph() {
+    const dpr = window.devicePixelRatio || 1;
+    const rect = wrapper.getBoundingClientRect();
+    canvas.width = rect.width * dpr;
+    canvas.height = rect.height * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const W = rect.width;
+    const H = rect.height;
+
+    // 1. Background
+    ctx.fillStyle = "#FFFFFF";
+    ctx.fillRect(0, 0, W, H);
+
+    // 2. Grid lines & Axis numbers
+    const xStep = getNiceStep(view.xMax - view.xMin);
+    const yStep = getNiceStep(view.yMax - view.yMin);
+
+    ctx.lineWidth = 1;
+    ctx.font = "11px -apple-system, BlinkMacSystemFont, sans-serif";
+
+    const firstX = Math.floor(view.xMin / xStep) * xStep;
+    for (let x = firstX; x <= view.xMax; x += xStep) {
+      const { x: sx } = worldToScreen(x, 0, W, H);
+      ctx.strokeStyle = Math.abs(x) < 1e-9 ? "#94A3B8" : "#F1F5F9";
+      ctx.lineWidth = Math.abs(x) < 1e-9 ? 1.6 : 1;
+      ctx.beginPath();
+      ctx.moveTo(sx, 0);
+      ctx.lineTo(sx, H);
+      ctx.stroke();
+
+      if (Math.abs(x) > 1e-9) {
+        const origin = worldToScreen(0, 0, W, H);
+        const labelY = Math.min(Math.max(origin.y + 14, 14), H - 6);
+        ctx.fillStyle = "#64748B";
+        ctx.textAlign = "center";
+        ctx.fillText(formatNum(x), sx, labelY);
+      }
+    }
+
+    const firstY = Math.floor(view.yMin / yStep) * yStep;
+    for (let y = firstY; y <= view.yMax; y += yStep) {
+      const { y: sy } = worldToScreen(0, y, W, H);
+      ctx.strokeStyle = Math.abs(y) < 1e-9 ? "#94A3B8" : "#F1F5F9";
+      ctx.lineWidth = Math.abs(y) < 1e-9 ? 1.6 : 1;
+      ctx.beginPath();
+      ctx.moveTo(0, sy);
+      ctx.lineTo(W, sy);
+      ctx.stroke();
+
+      if (Math.abs(y) > 1e-9) {
+        const origin = worldToScreen(0, 0, W, H);
+        const labelX = Math.min(Math.max(origin.x - 8, 24), W - 8);
+        ctx.fillStyle = "#64748B";
+        ctx.textAlign = "right";
+        ctx.fillText(formatNum(y), labelX, sy + 4);
+      }
+    }
+
+    // 3. Shade Feasible Region (DHP)
+    if (feasiblePolygon.length >= 3) {
+      ctx.save();
+      ctx.beginPath();
+      feasiblePolygon.forEach((pt, i) => {
+        const s = worldToScreen(pt.x, pt.y, W, H);
+        if (i === 0) ctx.moveTo(s.x, s.y);
+        else ctx.lineTo(s.x, s.y);
+      });
+      ctx.closePath();
+      ctx.fillStyle = "rgba(63, 114, 175, 0.26)";
+      ctx.fill();
+
+      // Calculate centroid of visible polygon for "DHP" label
+      const clippedVis = clipPolygon(
+        clipPolygon(
+          clipPolygon(
+            clipPolygon(feasiblePolygon, 1, 0, view.xMax),
+            -1, 0, -view.xMin
+          ),
+          0, 1, view.yMax
+        ),
+        0, -1, -view.yMin
+      );
+
+      if (clippedVis.length >= 3) {
+        let cx = 0, cy = 0;
+        clippedVis.forEach(p => { cx += p.x; cy += p.y; });
+        cx /= clippedVis.length;
+        cy /= clippedVis.length;
+        const sc = worldToScreen(cx, cy, W, H);
+        ctx.fillStyle = "#334155";
+        ctx.font = "bold 14px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("DHP", sc.x, sc.y + 4);
+      }
+      ctx.restore();
+    }
+
+    // 4. Draw Constraint Boundary Lines
+    parsedConstraints.forEach(c => {
+      ctx.save();
+      ctx.strokeStyle = c.color;
+      ctx.lineWidth = 2.6;
+      if (c.strict) ctx.setLineDash([7, 5]);
+
+      ctx.beginPath();
+      if (Math.abs(c.B) > 1e-9) {
+        const y1 = (c.C - c.A * view.xMin) / c.B;
+        const y2 = (c.C - c.A * view.xMax) / c.B;
+        const p1 = worldToScreen(view.xMin, y1, W, H);
+        const p2 = worldToScreen(view.xMax, y2, W, H);
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+      } else if (Math.abs(c.A) > 1e-9) {
+        const xConst = c.C / c.A;
+        const p1 = worldToScreen(xConst, view.yMin, W, H);
+        const p2 = worldToScreen(xConst, view.yMax, W, H);
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+      }
+      ctx.stroke();
+      ctx.restore();
+    });
+
+    // 5. Draw Corner Vertices & Coordinate Labels (matching reference image)
+    const finiteVertices = feasiblePolygon.filter(pt => Math.abs(pt.x) < 9000 && Math.abs(pt.y) < 9000);
+    finiteVertices.forEach(pt => {
+      const s = worldToScreen(pt.x, pt.y, W, H);
+
+      // Highlight ring if Max or Min
+      const isMax = maxVertex && Math.hypot(pt.x - maxVertex.x, pt.y - maxVertex.y) < 1e-6;
+      const isMin = minVertex && Math.hypot(pt.x - minVertex.x, pt.y - minVertex.y) < 1e-6;
+
+      if (isMax || isMin) {
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, 10, 0, Math.PI * 2);
+        ctx.fillStyle = isMax ? "rgba(5, 150, 105, 0.22)" : "rgba(225, 29, 72, 0.22)";
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = isMax ? "#059669" : "#E11D48";
+        ctx.stroke();
+      }
+
+      // Magenta/Pink dot like screenshot
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, 5, 0, Math.PI * 2);
+      ctx.fillStyle = "#D946EF";
+      ctx.fill();
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = "#FFFFFF";
+      ctx.stroke();
+
+      // Coordinate text label
+      const label = `(${formatNum(pt.x)}, ${formatNum(pt.y)})`;
+      ctx.font = "600 12px -apple-system, BlinkMacSystemFont, sans-serif";
+      ctx.fillStyle = "#334155";
+      ctx.textAlign = "left";
+      ctx.fillText(label, s.x + 8, s.y - 8);
+    });
+
+    // 6. Interactive Hover Vertical Crosshair & Line Intersection Rings
+    if (hoverMouse) {
+      const worldHover = screenToWorld(hoverMouse.x, hoverMouse.y, W, H);
+      const wx = worldHover.x;
+
+      // Vertical dashed guideline
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = "#94A3B8";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(hoverMouse.x, 0);
+      ctx.lineTo(hoverMouse.x, H);
+      ctx.stroke();
+      ctx.restore();
+
+      // Draw hollow ring on each non-vertical constraint line at wx
+      parsedConstraints.forEach(c => {
+        if (Math.abs(c.B) > 1e-9) {
+          const wyLine = (c.C - c.A * wx) / c.B;
+          const ptScreen = worldToScreen(wx, wyLine, W, H);
+          if (ptScreen.y >= -20 && ptScreen.y <= H + 20) {
+            ctx.beginPath();
+            ctx.arc(ptScreen.x, ptScreen.y, 7, 0, Math.PI * 2);
+            ctx.fillStyle = "#FFFFFF";
+            ctx.fill();
+            ctx.lineWidth = 2.5;
+            ctx.strokeStyle = c.color;
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(ptScreen.x, ptScreen.y, 3, 0, Math.PI * 2);
+            ctx.fillStyle = c.color;
+            ctx.fill();
+          }
+        }
+      });
+
+      updateHoverTooltip(hoverMouse.x, hoverMouse.y, worldHover.x, worldHover.y, W, H);
+    } else {
+      tooltip.style.display = "none";
+    }
+  }
+
+  function isPointInDHP(wx, wy) {
+    if (parsedConstraints.length === 0) return false;
+    const EPS = 1e-7;
+    for (const c of parsedConstraints) {
+      const val = c.clipA * wx + c.clipB * wy - c.clipC;
+      if (val > EPS) return false;
+    }
+    return true;
+  }
+
+  function updateHoverTooltip(sx, sy, wx, wy, W, H) {
+    let rowsHtml = `
+      <div class="tooltip-row">
+        <span class="tooltip-label">x</span>
+        <span class="tooltip-val">${formatTooltipNum(wx)}</span>
+      </div>
+      <div class="tooltip-row">
+        <span class="tooltip-label">y (kursor)</span>
+        <span class="tooltip-val">${formatTooltipNum(wy)}</span>
+      </div>
+    `;
+
+    parsedConstraints.forEach(c => {
+      if (Math.abs(c.B) > 1e-9) {
+        const yVal = (c.C - c.A * wx) / c.B;
+        rowsHtml += `
+          <div class="tooltip-row">
+            <span class="tooltip-label">
+              <span class="tooltip-dot" style="background:${c.color}"></span>
+              ${c.eqLabel}
+            </span>
+            <span class="tooltip-val">${formatTooltipNum(yVal)}</span>
+          </div>
+        `;
+      }
+    });
+
+    const inside = isPointInDHP(wx, wy);
+    rowsHtml += `
+      <div class="tooltip-status ${inside ? 'status-in' : 'status-out'}">
+        ${inside ? '✓ Berada di dalam DHP' : '• Di luar DHP'}
+      </div>
+    `;
+
+    tooltip.innerHTML = rowsHtml;
+    tooltip.style.display = "block";
+
+    const tipRect = tooltip.getBoundingClientRect();
+    let left = sx + 16;
+    let top = sy + 16;
+
+    if (left + tipRect.width > W - 10) left = sx - tipRect.width - 16;
+    if (top + tipRect.height > H - 10) top = sy - tipRect.height - 16;
+
+    tooltip.style.left = Math.max(8, left) + "px";
+    tooltip.style.top = Math.max(8, top) + "px";
+  }
+
+  // Mouse events for hover, pan, and wheel zoom
+  wrapper.addEventListener("mousemove", e => {
+    const rect = wrapper.getBoundingClientRect();
+    const mx = e.clientX - rect.left;
+    const my = e.clientY - rect.top;
+
+    if (isDragging) {
+      const dxPx = mx - dragStart.x;
+      const dyPx = my - dragStart.y;
+      const worldW = viewStart.xMax - viewStart.xMin;
+      const worldH = viewStart.yMax - viewStart.yMin;
+
+      const dxWorld = (dxPx / rect.width) * worldW;
+      const dyWorld = (dyPx / rect.height) * worldH;
+
+      view.xMin = viewStart.xMin - dxWorld;
+      view.xMax = viewStart.xMax - dxWorld;
+      view.yMin = viewStart.yMin + dyWorld;
+      view.yMax = viewStart.yMax + dyWorld;
+    }
+
+    hoverMouse = { x: mx, y: my };
+    drawGraph();
+  });
+
+  wrapper.addEventListener("mouseleave", () => {
+    isDragging = false;
+    hoverMouse = null;
+    drawGraph();
+  });
+
+  wrapper.addEventListener("mousedown", e => {
+    const rect = wrapper.getBoundingClientRect();
+    isDragging = true;
+    dragStart = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    viewStart = { ...view };
+    wrapper.style.cursor = "grabbing";
+  });
+
+  window.addEventListener("mouseup", () => {
+    isDragging = false;
+    wrapper.style.cursor = "crosshair";
+  });
+
+  wrapper.addEventListener("wheel", e => {
+    e.preventDefault();
+    const factor = e.deltaY < 0 ? 1.12 : 0.89;
+    zoomGraph(factor);
+  }, { passive: false });
+
+  window.addEventListener("resize", drawGraph);
+
+  // Start app
+  loadDefaultExample();
+</script>
+</body>
+</html>
